@@ -1,104 +1,104 @@
 {
  "hero": [
+  "hero-f7f2058c.svg",
   "hero-55d36c2f.svg",
   "hero-2046c936.svg",
   "hero-39ff7f20.svg",
-  "hero-f92a45aa.svg",
-  "hero-addbe434.svg"
+  "hero-f92a45aa.svg"
  ],
  "path": [
+  "path-2d36f557.svg",
   "path-2eb902cd.svg",
   "path-3f9e2585.svg",
   "path-a4453339.svg",
-  "path-681d7a9e.svg",
-  "path-e58d2745.svg"
+  "path-681d7a9e.svg"
  ],
  "h1": [
+  "h1-5f7b5070.svg",
   "h1-59986e9e.svg",
   "h1-2522c945.svg",
   "h1-258c0dea.svg",
-  "h1-ef2743b6.svg",
-  "h1-20c7c893.svg"
+  "h1-ef2743b6.svg"
  ],
  "college": [
+  "college-3284eaeb.svg",
   "college-1cbc28c1.svg",
   "college-64a7cddc.svg",
   "college-7a277371.svg",
-  "college-969f1f77.svg",
-  "college-cf66ad8f.svg"
+  "college-969f1f77.svg"
  ],
  "inspire": [
+  "inspire-0cd724b4.svg",
   "inspire-6bce5176.svg",
   "inspire-605b9cbc.svg",
   "inspire-103b3c67.svg",
-  "inspire-dba264cd.svg",
-  "inspire-42404da8.svg"
+  "inspire-dba264cd.svg"
  ],
  "ghunsa": [
+  "ghunsa-8a5d5e13.svg",
   "ghunsa-dbb013b5.svg",
   "ghunsa-f84e13db.svg",
   "ghunsa-a5f28f1e.svg",
-  "ghunsa-dfbf4c2b.svg",
-  "ghunsa-c78beb65.svg"
+  "ghunsa-dfbf4c2b.svg"
  ],
  "yours": [
   "yours-529dd1d1.svg",
   "yours-07cfe82e.svg"
  ],
  "h2": [
+  "h2-a491ad57.svg",
   "h2-b9716fee.svg",
   "h2-9caee489.svg",
   "h2-16e171b7.svg",
-  "h2-e9dbbb56.svg",
-  "h2-882b82e7.svg"
+  "h2-e9dbbb56.svg"
  ],
  "wordfile": [
+  "wordfile-cac2792f.svg",
   "wordfile-9cd119d2.svg",
   "wordfile-86a8c3b2.svg",
   "wordfile-820f53ee.svg",
-  "wordfile-66d1796b.svg",
-  "wordfile-5da8a89d.svg"
+  "wordfile-66d1796b.svg"
  ],
  "cubesnap": [
+  "cubesnap-dfe602ec.svg",
   "cubesnap-b95e50ca.svg",
   "cubesnap-698e5ac6.svg",
   "cubesnap-d11d646e.svg",
-  "cubesnap-89f0e9ff.svg",
-  "cubesnap-678586cc.svg"
+  "cubesnap-89f0e9ff.svg"
  ],
  "saanjh": [
+  "saanjh-1f6c2702.svg",
   "saanjh-3a94367b.svg",
   "saanjh-95577dd3.svg",
   "saanjh-2e8c10d6.svg",
-  "saanjh-af27ba1f.svg",
-  "saanjh-9cf82d2f.svg"
+  "saanjh-af27ba1f.svg"
  ],
  "mandala": [
+  "mandala-01b2638f.svg",
   "mandala-3e918c30.svg",
   "mandala-de2c0d35.svg",
   "mandala-2e8d68fd.svg",
-  "mandala-9a5e9b6b.svg",
-  "mandala-878f853f.svg"
+  "mandala-9a5e9b6b.svg"
  ],
  "tools": [
+  "tools-aae37e5a.svg",
   "tools-db0ee95b.svg",
   "tools-68651574.svg",
   "tools-94ed827e.svg",
-  "tools-95882f96.svg",
-  "tools-b0c8e8e2.svg"
+  "tools-95882f96.svg"
  ],
  "year": [
+  "year-690826fa.svg",
   "year-86dc0400.svg",
   "year-d9ec578d.svg",
   "year-047b7729.svg",
-  "year-1c78e636.svg",
-  "year-99654978.svg"
+  "year-1c78e636.svg"
  ],
  "hello": [
+  "hello-cb6582b6.svg",
   "hello-3338bd85.svg",
   "hello-dd6fab59.svg",
   "hello-4fdbf920.svg",
-  "hello-1c0e746a.svg",
-  "hello-175465c8.svg"
+  "hello-1c0e746a.svg"
  ]
 }
