@@ -14,8 +14,8 @@ TOOLS = [  # rows of the keyboard: (icon, name)
     [('vuedotjs', 'Vue'), ('nuxt', 'Nuxt'), ('react', 'React'), ('typescript', 'TypeScript')], [('laravel', 'Laravel'), ('php', 'PHP'), ('mysql', 'MySQL'), ('python', 'Python')],
     [('threedotjs', 'Three.js'), ('html5', 'Canvas'), ('audio', 'Web Audio')], [('git', 'Git'), ('github', 'GitHub'), ('vercel', 'Vercel'), ('seo', 'SEO')]]
 ROWS = [  # file, title, two lines, address, drawing
-    ('college', 'Ambition Guru College', 'Official site of a Kathmandu college:', 'programs, admissions and campus life.', 'ambitiongurucollege.edu.np', 'cap'),
-    ('inspire', 'Inspire 2082', 'A policy think tank: publications, events,', 'fellowships and podcasts.', 'inspire2082.org', 'digits'),
+    ('college', 'Ambition Guru College', 'Official site of a Kathmandu college:', 'programs, admissions, campus life.', 'ambitiongurucollege.edu.np', 'cap'),
+    ('inspire', 'Inspire 2082', 'A policy think tank: publications,', 'events, fellowships and podcasts.', 'inspire2082.org', 'digits'),
     ('ghunsa', 'Ghunsa Foundation', 'A bilingual site for an education and', 'healthcare non-profit.', 'ghunsa.org', 'himal'),
     ('yours', 'Yours next?', 'Websites, admin panels and', 'online stores.', 'munnikhan.com.np/contact', 'site'),
     ('wordfile', 'WordFile', 'A Word-style editor in the browser.', 'Opens and saves real .docx files.', 'wordfile.vercel.app', 'doc'),
@@ -41,7 +41,7 @@ FACE = {'T': 'thin.woff2', 'B': 'text.woff2', 'N': 'deva.woff2'}
 esc = lambda s: html.escape(s, quote=False)
 def T(x, y, s, size, fill=INK, f='B', extra=''): return f'<text x="{x}" y="{y}" font-family="{f}" font-size="{size}" fill="{fill}" {extra}>{esc(s)}</text>'
 TILE = {r[0]: i % 4 for i, r in enumerate(ROWS)}   # 0 1 on the first row, 2 3 on the second
-PLAN = [('hero', 1060), ('path', 660), ('h1', 120), *[(r[0], 410) for r in ROWS[:4]], ('h2', 120), *[(r[0], 410) for r in ROWS[4:]], ('tools', 600), ('year', 520), ('hello', 400)]
+PLAN = [('hero', 1060), ('path', 660), ('h1', 120), *[(r[0], 490) for r in ROWS[:4]], ('h2', 120), *[(r[0], 490) for r in ROWS[4:]], ('tools', 600), ('year', 520), ('hello', 400)]
 def sample(d, step):
     """Points at equal distances along a path made of M L H V C."""
     P, cur = [], (0, 0)
@@ -86,16 +86,16 @@ def ribbon(name, d, W=30, step=12, head=1, tail=1):
     dust = [d for d in dust if not (d[0] < 480 and d[1] < 105) and not (name == 'hero' and d[0] < 800 and d[1] > 830)]
     return threads(name, Q, dust, *((.8, (5, 11)) if W == 0 else ()))
 def cage(name):
-    """The line opens like a lantern around the hologram at (250,130), then closes again."""
-    d = ('M500 130H22', 'M360 0C360 60 478 40 478 90C478 125 440 130 380 130H0', 'M22 0V80C22 125 60 130 120 130H500', 'M0 130H380C440 130 478 140 478 200V290C478 370 360 330 360 410')[TILE[name]]
-    if TILE[name] == 0: d = 'M500 130H120C60 130 22 135 22 180V410'
+    """The line opens like a lantern around the hologram at (250,150), then closes again."""
+    d = ('M500 150H22', 'M360 0C360 60 478 45 478 100C478 142 450 150 405 150H0', 'M22 0V100C22 142 50 150 95 150H500', 'M0 150H405C450 150 478 158 478 200V360C478 450 360 410 360 490')[TILE[name]]
+    if TILE[name] == 0: d = 'M500 150H95C50 150 22 158 22 200V490'
     C, L = sample(d, 7); n = len(C); Q = [[] for _ in range(N)]; r = random.Random(name)
     for m, (x, y) in enumerate(C):
         a, c = C[max(0, m-1)], C[min(n-1, m+1)]; h = math.dist(a, c) or 1; nx, ny = -(c[1]-a[1])/h, (c[0]-a[0])/h
-        open_ = 97 * math.sin(math.pi * (x-120) / 260)**1.35 if 120 < x < 380 and abs(y-130) < 1 else 0
+        open_ = 128 * math.sin(math.pi * (x-95) / 310)**1.35 if 95 < x < 405 and abs(y-150) < 1 else 0
         for i in range(N): u = i/(N-1)*2 - 1; o = 5*u + open_ * math.sin(u * math.pi/2); Q[i].append((x + nx*o, y + ny*o))
-    dust = [(250 + r.uniform(-1, 1)*140, r.uniform(18, 242), r.uniform(.7, 1.9), r.uniform(.2, .8)) for _ in range(26)]
-    return '<ellipse cx="250" cy="130" rx="140" ry="112" fill="url(#halo)"/>' + threads(name, Q, dust, .55, (1, 4, 12, 15))
+    dust = [(250 + r.uniform(-1, 1)*165, r.uniform(14, 288), r.uniform(.7, 1.9), r.uniform(.2, .8)) for _ in range(26)]
+    return '<ellipse cx="250" cy="150" rx="170" ry="140" fill="url(#halo)"/>' + threads(name, Q, dust, .55, (1, 4, 12, 15))
 HALO = f'<radialGradient id="halo"><stop stop-color="#2f6bff" stop-opacity=".42"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>'
 
 # ---------------- holograms: 3D points and lines, turned a little in every frame ----------------
@@ -210,15 +210,15 @@ def path():
         ry = top + (bot-top)*k; rx = R(k) + 34; e = f'cx="{cx}" cy="{ry:.0f}" rx="{rx:.0f}" ry="{rx*.30:.0f}" fill="none"'
         b += f'<ellipse {e} stroke="{GLOW}" stroke-width="9" stroke-opacity=".16"/><ellipse {e} stroke="{GLOW}" stroke-width="1.6" stroke-opacity=".8"/><ellipse {e} stroke="#fff" stroke-width="3.6" stroke-linecap="round" pathLength="100" stroke-dasharray="16 34"><animate attributeName="stroke-dashoffset" values="0;-100" dur="7s" repeatCount="indefinite"/></ellipse>'
         x1 = cx - rx; b += f'<path d="M{x1:.0f} {ry:.0f}H{x1-34:.0f}L380 {y-9}H352" fill="none" stroke="{GLOW}" stroke-width="1.6" stroke-opacity=".8"/><circle cx="{x1:.0f}" cy="{ry:.0f}" r="14" fill="{GLOW}" opacity=".35" class="b"/><circle cx="{x1:.0f}" cy="{ry:.0f}" r="5.500" fill="#fff"/>'
-        b += T(60, y, t, 25, INK, 'T') + T(60, y+35, l1, 23, SOFT) + T(60, y+64, l2, 23, SOFT)
+        b += T(60, y, t, 30, INK, 'T') + T(60, y+38, l1, 26, SOFT) + T(60, y+70, l2, 26, SOFT)
     into = ribbon('path', f'M{X} 0C{X} 50 {cx} 30 {cx} {top}', 16, 9, tail=1); out_ = ribbon('path', f'M{cx} {bot}C{cx} 625 {X} 600 {X} 660', 16, 9)
-    save('path', 'The way up: ' + ', '.join(f'{a} ({b_} {c})' for a, b_, c in JOBS), f'<ellipse cx="{cx}" cy="340" rx="290" ry="300" fill="url(#hz)"/>' + into + out_ + b + T(58, 82, 'The way up', 34, GLOW, 'T'),
+    save('path', 'The way up: ' + ', '.join(f'{a} ({b_} {c})' for a, b_, c in JOBS), f'<ellipse cx="{cx}" cy="340" rx="290" ry="300" fill="url(#hz)"/>' + into + out_ + b + T(58, 82, 'The way up', 44, GLOW, 'T'),
          f'<radialGradient id="hz"><stop stop-color="#2f6bff" stop-opacity=".34"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><radialGradient id="core"><stop stop-color="{GLOW}" stop-opacity=".6"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
          f'<linearGradient id="sl" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="620"><stop stop-color="#fff"/><stop offset=".45" stop-color="{GLOW}"/><stop offset="1" stop-color="#4f8dff"/></linearGradient><linearGradient id="st" gradientUnits="userSpaceOnUse" x1="{cx-170}" y1="0" x2="{cx+170}" y2="0"><stop stop-color="#1d4fd0"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#1d4fd0"/></linearGradient>')
-def heading(name, t): save(name, t, T(60, 80, t, 34, GLOW, 'T') + ribbon(name, f'M{X} 0V120', 0, 10))
+def heading(name, t): save(name, t, T(60, 80, t, 44, GLOW, 'T') + ribbon(name, f'M{X} 0V120', 0, 10))
 def row(n, t, l1, l2, url, art):
     tx = 60 if TILE[n] % 2 == 0 else 40
-    save(n, f'{t}. {l1} {l2} {url}', cage(n) + f'<g transform="translate({250-X} 15)">{ART[art]()}</g>' + T(tx, 284, t, 27, INK, 'T') + T(tx, 320, l1, 23, SOFT) + T(tx, 348, l2, 23, SOFT) + T(tx, 381, url, 21, GLOW), HALO + '<linearGradient id="mn"><stop stop-color="#fff"/><stop offset="1" stop-color="#5f9bff"/></linearGradient>')
+    save(n, f'{t}. {l1} {l2} {url}', cage(n) + f'<g transform="translate(250 150) scale(1.32) translate({-X} -115)">{ART[art]()}</g>' + T(tx, 336, t, 33, INK, 'T', 'letter-spacing="-.5"') + T(tx, 377, l1, 26, SOFT) + T(tx, 409, l2, 26, SOFT) + T(tx, 447, url, 23.5, GLOW), HALO + '<linearGradient id="mn"><stop stop-color="#fff"/><stop offset="1" stop-color="#5f9bff"/></linearGradient>')
 def icon(n, x, y, z):
     if n == 'audio': return ''.join(f'<path d="M{x+3+i*6.4:.1f} {y+z/2-h}V{y+z/2+h}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' for i, h in enumerate((5, 12, 17, 9, 14, 5)))
     if n == 'seo': return f'<circle cx="{x+15}" cy="{y+15}" r="11" fill="none" stroke="#fff" stroke-width="4"/><path d="M{x+23.5} {y+23.5}L{x+33} {y+33}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
@@ -236,7 +236,7 @@ def tools():
             b += box(12, 'fill="#0b1f55" stroke="#3f7dff" stroke-opacity=".7" stroke-width="1.3"') + f'<g>{press}' + box(0, 'fill="url(#key)" stroke="url(#ke)" stroke-width="1.8"') + f'<g opacity="0">{lit(0, 1)}' + box(0, 'fill="#2f6bff" stroke="#fff" stroke-width="2.5"') + '</g>'
             tw = 23 * sum(.86 if c.isupper() else .3 if c in 'il.j ' else .42 if c in 'rt' else .66 for c in l); ix = x + (kw - 36 - 13 - tw)/2; b += icon(n, ix, y+19, 36) + T(round(ix + 49, 1), y+45, l, 23, INK, 'T') + '</g>'; x += kw + gap
     cable = ribbon('tools', f'M{X} 0C{X} 50 {X} 80 {X} {y0+4}', 20, 8, tail=0); out_ = ribbon('tools', f'M{X} {y0+h+4}V600', 16, 6, head=0)
-    save('tools', 'What I work with: ' + ', '.join(l for q in TOOLS for _, l in q), T(58, 82, 'What I work with', 34, GLOW, 'T') + cable + out_ + b,
+    save('tools', 'What I work with: ' + ', '.join(l for q in TOOLS for _, l in q), T(58, 82, 'What I work with', 44, GLOW, 'T') + cable + out_ + b,
          f'<radialGradient id="under"><stop offset=".6" stop-color="#2f6bff" stop-opacity=".5"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><linearGradient id="kb" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="{GLOW}"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>'
          f'<linearGradient id="key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b3f9c"/><stop offset="1" stop-color="#0a1738"/></linearGradient><linearGradient id="ke" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{GLOW}"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>')
 def year():
@@ -249,7 +249,7 @@ def year():
     M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
     ticks = ''.join(T(round(60+i*w), 372, M[int(dt[5:7])-1], 20, DIM) for i, (dt, _) in enumerate(days) if dt[8:] == '01' and i < n - 12)
     nums = ''.join(T(x, 440, str(v), 38, INK, 'T') + T(x, 476, l, 22, SOFT) for x, v, l in ((60, sum(c for _, c in days), 'contributions, last year'), (400, D['repos'], 'public repos'), (640, 2024, 'joined GitHub')))
-    save('year', f"{sum(c for _, c in days)} contributions in the last year, {D['repos']} public repos, on GitHub since 2024", T(58, 74, 'A year of commits', 34, GLOW, 'T') + ribbon('year', d, 9, 12) + beat + ticks + nums, f'<linearGradient id="wk" gradientUnits="userSpaceOnUse" x1="0" y1="165" x2="0" y2="{base}"><stop stop-color="#fff"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#3f7dff" stop-opacity=".55"/></linearGradient>')
+    save('year', f"{sum(c for _, c in days)} contributions in the last year, {D['repos']} public repos, on GitHub since 2024", T(58, 74, 'A year of commits', 44, GLOW, 'T') + ribbon('year', d, 9, 12) + beat + ticks + nums, f'<linearGradient id="wk" gradientUnits="userSpaceOnUse" x1="0" y1="165" x2="0" y2="{base}"><stop stop-color="#fff"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#3f7dff" stop-opacity=".55"/></linearGradient>')
 def hello():
     d = f'M{X} 0C{X} 50 930 90 930 170C930 285 60 300 50 178C42 70 800 62 890 150'
     save('hello', "Let's build yours. Contact me at munnikhan.com.np/contact", ribbon('hello', d, 20, 12) + T(490, 192, "Let's build yours", 56, INK, 'T', 'text-anchor="middle" letter-spacing="-1"') + T(490, 350, 'munnikhan.com.np/contact', 26, GLOW, 'B', 'text-anchor="middle"'))
