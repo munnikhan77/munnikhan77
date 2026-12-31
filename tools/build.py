@@ -1,11 +1,11 @@
 """Draws the profile: a glowing staircase that starts at the hologram's neck and winds down through every section, in front of a nebula.
 Run: python3 tools/build.py          (redraw)
      python3 tools/build.py --fetch  (also get fresh public GitHub numbers; the weekly workflow does this)
-Every section is a panel 1000 wide with 250 of open space on each side. Stairs and stars are placed on the whole page, so they run on from picture to picture, so the pictures join up."""
+Every section is a panel 1000 wide with 90 of open space on each side. Stairs and stars are placed on the whole page, so they run on from picture to picture, so the pictures join up."""
 import base64, hashlib, html, json, math, random, re, sys, urllib.request
 from pathlib import Path
 HERE = Path(__file__).parent; A = HERE / 'assets'; OUT = HERE.parent / 'line'; OUT.mkdir(exist_ok=True)
-USER, DATA, X = 'munnikhan77', HERE / 'data.json', 860; HX, SIDE, W = 668, 250, 38   # hologram centre, space beside the panel, half width of the stairs
+USER, DATA, X = 'munnikhan77', HERE / 'data.json', 860; HX, SIDE, W = 668, 90, 38   # hologram centre, space beside the panel, half width of the stairs
 
 # ---------------- words ----------------
 JOBS = [('BIT student', 'Model Institute of', 'Technology, Kathmandu'), ('Ambition Guru', 'Web developer: Vue,', 'React and Laravel'), ('Sociair', 'Admin, CMS and', 'on-page SEO')]
@@ -155,11 +155,11 @@ def sky(name):
     for i in range(h // 7):
         x = r.uniform(-SIDE, 1000 + SIDE); out = x < 0 or x > 1000; b += f'<circle cx="{x:.0f}" cy="{r.uniform(3, h-3):.0f}" r="{r.uniform(.7, 2 if out else 1.2):.1f}" fill="{r.choice(("#fff", "#cfe0ff", "#e3cfff"))}" opacity="{r.uniform(.3, .95) if out else r.uniform(.1, .32):.2f}"' + (f' class="b" style="animation-delay:-{r.uniform(0, 4):.1f}s"/>' if out and i % 4 == 0 else '/>')
     spark = lambda x, y, k, d: f'<g transform="translate({x:.0f} {y:.0f}) scale({k:.2f})"><circle r="9" fill="#bcd4ff" opacity=".2"/><path class="b" style="animation-delay:-{d:.1f}s" d="M0 -12L1.500 -1.500L12 0L1.500 1.500L0 12L-1.500 1.500L-12 0L-1.500 -1.500Z" fill="#fff"/></g>'
-    for k in range(h // 260): b += spark(r.choice((r.uniform(-235, -20), r.uniform(1020, 1235))), r.uniform(20, h-20), r.uniform(.5, 1), k)
+    for k in range(h // 260): b += spark(r.choice((r.uniform(-78, 8), r.uniform(996, 1078))), r.uniform(20, h-20), r.uniform(.5, 1), k)
     for P, J in STARS:
-        P = [(x, y - y0) for x, y in P]
+        my = sum(y for _, y in P) / len(P); P = [(-76 + (x + 166)*.64 if x < 0 else 1006 + (x - 1054)*.48, my + (y - my)*.72 - y0) for x, y in P]   # small enough for the open side
         if max(y for _, y in P) < -15 or min(y for _, y in P) > h + 15: continue
-        b += f'<path d="{"".join(line([P[int(j[0], 16)], P[int(j[1], 16)]]) for j in J.split())}" fill="none" stroke="#bcd0ff" stroke-width="1.6" stroke-opacity=".6"/>' + ''.join(spark(x, y, .85, m*.6) for m, (x, y) in enumerate(P))
+        b += f'<path d="{"".join(line([P[int(j[0], 16)], P[int(j[1], 16)]]) for j in J.split())}" fill="none" stroke="#bcd0ff" stroke-width="1.6" stroke-opacity=".6"/>' + ''.join(spark(x, y, .7, m*.6) for m, (x, y) in enumerate(P))
     return b + ''.join(flight(m, *f, y0, h) for m, f in enumerate(FLIGHTS))
 def flight(id_, d, a, z, fa, fz, y0, h):
     C, L = sample(d, 16.5); C = [(x, y - y0) for x, y in C]; n = len(C); lo, hi = min(y for _, y in C), max(y for _, y in C)
@@ -207,7 +207,7 @@ def hero():
          f'<clipPath id="c"><rect x="{fx+4}" y="{fy+4}" width="626" height="{618*k-8:.0f}"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
          f'<mask id="m"><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#g)"/></mask><radialGradient id="e"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
          '<linearGradient id="nm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#b5d3ff"/></linearGradient><linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9c8ff"/><stop offset=".5" stop-color="#9fdcff"/><stop offset="1" stop-color="#b9a6ff"/></linearGradient><radialGradient id="aura"><stop stop-color="#3f6fe0" stop-opacity=".2"/><stop offset=".55" stop-color="#7a3fc4" stop-opacity=".16"/><stop offset="1" stop-color="#7a3fc4" stop-opacity="0"/></radialGradient>'
-         '<radialGradient id="rg"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rm"><rect x="-250" width="1500" height="1060" fill="#fff"/><ellipse cx="490" cy="400" rx="290" ry="380" fill="url(#rg)"/></mask>')
+         '<radialGradient id="rg"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rm"><rect x="-90" width="1180" height="1060" fill="#fff"/><ellipse cx="490" cy="400" rx="290" ry="380" fill="url(#rg)"/></mask>')
 def path():
     """A spiral staircase of light. Every frame moves each step to the place of the next one, so it climbs for ever."""
     cx, top, bot, n, turns, F = 700, 96, 566, 54, 3.4, 6; b = ''
