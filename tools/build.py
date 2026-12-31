@@ -261,8 +261,11 @@ for r in ROWS: row(*r)
 FILE = {}
 for n, _ in PLAN:
     raw = (OUT / f'{n}.svg').read_bytes(); FILE[n] = f'{n}-{hashlib.sha1(raw).hexdigest()[:8]}.svg'; (OUT / f'{n}.svg').rename(OUT / FILE[n])
+# GitHub can also show an older README for a while, so the last few versions of each picture must stay.
+KEEP = HERE / 'versions.json'; old = json.loads(KEEP.read_text()) if KEEP.exists() else {}
+old = {n: [FILE[n], *[f for f in old.get(n, []) if f != FILE[n]]][:5] for n in FILE}; KEEP.write_text(json.dumps(old, indent=1))
 for f in OUT.glob('*.svg'):
-    if f.name not in FILE.values(): f.unlink()
+    if not any(f.name in v for v in old.values()): f.unlink()
 SITE = 'https://munnikhan.com.np'
 LINK = {r[0]: 'https://' + r[4] for r in ROWS} | dict(hero=SITE, path=SITE + '/about', h1=SITE + '/work', h2=SITE + '/work', tools=SITE + '/skills', year=f'https://github.com/{USER}?tab=repositories', hello=SITE + '/contact')
 alt = lambda n: re.search(r'aria-label="([^"]*)"', (OUT / FILE[n]).read_text()).group(1)
