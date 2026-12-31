@@ -162,8 +162,8 @@ def hero():
     eyes = ''.join(f'<ellipse cx="{at(x,y)[0]:.0f}" cy="{at(x,y)[1]:.0f}" rx="{r}" ry="{r*.3:.0f}" fill="url(#e)" class="b"/>' for x, y, r in ((222, 248, 96), (359, 251, 66)))
     img = f'<g clip-path="url(#c)"><image href="data:image/webp;base64,{b64("face.webp")}" x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" mask="url(#m)"/></g>'
     d = f'M602 640C602 690 603 722 617 742C640 772 690 766 740 774C820 786 {X} 800 {X} 900V1060'
-    save('hero', 'Munni Khan, web developer in Kathmandu', img + eyes + ribbon('hero', d, 46, 11, head=1)
-         + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 110, INK, 'T', 'letter-spacing="-2"') + T(60, 988, 'Web developer in Kathmandu. I build websites', 30, SOFT) + T(60, 1026, 'that clients can edit themselves.', 30, SOFT),
+    save('hero', 'Munni Khan, web developer', img + eyes + ribbon('hero', d, 46, 11, head=1)
+         + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 110, INK, 'T', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT),
          f'<clipPath id="c"><rect x="{fx+4}" y="{fy+4}" width="626" height="{618*k-8:.0f}"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
          f'<mask id="m"><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#g)"/></mask><radialGradient id="e"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>')
 def path():
