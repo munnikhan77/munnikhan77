@@ -151,7 +151,7 @@ FLIGHTS = [   # one curved flight of stairs each: path, start width, end width, 
 def sky(name):
     """Night sky, constellations and the curved stairs. The colours come from tools/nebula.mjs."""
     names = [n for n, _ in PLAN]; y0 = sum(v for _, v in PLAN[:names.index(name)]); h = dict(PLAN)[name]; r = random.Random('sky' + name)
-    b = f'<image href="data:image/webp;base64,{b64(f"nebula/{name}.webp")}" x="{-SIDE}" y="0" width="{1000+2*SIDE}" height="{h}" preserveAspectRatio="none"/><path d="M0 0V{h}M1000 0V{h}" stroke="#aebfe8" stroke-width="1.5" stroke-opacity=".38"/>'
+    b = f'<image href="data:image/webp;base64,{b64(f"nebula/{name}.webp")}" x="{-SIDE}" y="0" width="{1000+2*SIDE}" height="{h}" preserveAspectRatio="none"/>'
     for i in range(h // 7):
         x = r.uniform(-SIDE, 1000 + SIDE); out = x < 0 or x > 1000; b += f'<circle cx="{x:.0f}" cy="{r.uniform(3, h-3):.0f}" r="{r.uniform(.7, 2 if out else 1.2):.1f}" fill="{r.choice(("#fff", "#cfe0ff", "#e3cfff"))}" opacity="{r.uniform(.3, .95) if out else r.uniform(.1, .32):.2f}"' + (f' class="b" style="animation-delay:-{r.uniform(0, 4):.1f}s"/>' if out and i % 4 == 0 else '/>')
     spark = lambda x, y, k, d: f'<g transform="translate({x:.0f} {y:.0f}) scale({k:.2f})"><circle r="9" fill="#bcd4ff" opacity=".2"/><path class="b" style="animation-delay:-{d:.1f}s" d="M0 -12L1.500 -1.500L12 0L1.500 1.500L0 12L-1.500 1.500L-12 0L-1.500 -1.500Z" fill="#fff"/></g>'
