@@ -3,7 +3,7 @@ Run: python3 tools/build.py          (redraw)
      python3 tools/build.py --fetch  (also get fresh public GitHub numbers; the weekly workflow does this)
 Every section is 1000 wide and the line enters and leaves at x=860, so the pictures join up.
 Projects are tiles, two in a row (500 wide each); there the line runs right to left, then left to right."""
-import base64, html, json, math, random, re, sys, urllib.request
+import base64, hashlib, html, json, math, random, re, sys, urllib.request
 from pathlib import Path
 HERE = Path(__file__).parent; A = HERE / 'assets'; OUT = HERE.parent / 'line'; OUT.mkdir(exist_ok=True)
 USER, DATA, X = 'munnikhan77', HERE / 'data.json', 860
@@ -257,9 +257,15 @@ hero(); path(); heading('h1', 'Client sites'); heading('h2', 'My own projects');
 for r in ROWS: row(*r)
 
 # ---------------- README ----------------
+# Each file name carries a code made from its content. GitHub keeps old pictures for minutes; a new name shows at once.
+FILE = {}
+for n, _ in PLAN:
+    raw = (OUT / f'{n}.svg').read_bytes(); FILE[n] = f'{n}-{hashlib.sha1(raw).hexdigest()[:8]}.svg'; (OUT / f'{n}.svg').rename(OUT / FILE[n])
+for f in OUT.glob('*.svg'):
+    if f.name not in FILE.values(): f.unlink()
 SITE = 'https://munnikhan.com.np'
 LINK = {r[0]: 'https://' + r[4] for r in ROWS} | dict(hero=SITE, path=SITE + '/about', h1=SITE + '/work', h2=SITE + '/work', tools=SITE + '/skills', year=f'https://github.com/{USER}?tab=repositories', hello=SITE + '/contact')
-alt = lambda n: re.search(r'aria-label="([^"]*)"', (OUT / f'{n}.svg').read_text()).group(1)
+alt = lambda n: re.search(r'aria-label="([^"]*)"', (OUT / FILE[n]).read_text()).group(1)
 (OUT.parent / 'README.md').write_text('<!-- Made by tools/build.py: edit the words there, not here. No spaces between the pictures, so the line stays joined. -->\n<p align="center">'
-    + ''.join(f'<a href="{LINK[n]}"><img src="line/{n}.svg" width="{"50%" if n in TILE else "100%"}" align="top" alt="{alt(n)}"></a>' for n, _ in PLAN) + '</p>\n')
+    + ''.join(f'<a href="{LINK[n]}"><img src="line/{FILE[n]}" width="{"50%" if n in TILE else "100%"}" align="top" alt="{alt(n)}"></a>' for n, _ in PLAN) + '</p>\n')
 print('drawn', sum(f.stat().st_size for f in OUT.glob('*.svg')) // 1024, 'KB')
