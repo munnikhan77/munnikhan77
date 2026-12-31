@@ -1,11 +1,11 @@
 """Draws the profile: a glowing staircase that starts at the hologram's neck and winds down through every section, in front of a nebula.
 Run: python3 tools/build.py          (redraw)
      python3 tools/build.py --fetch  (also get fresh public GitHub numbers; the weekly workflow does this)
-Every section is a panel 1000 wide with 160 of open space on each side, and the stairs enter and leave at x=860, so the pictures join up."""
+Every section is a panel 1000 wide with 250 of open space on each side. Stairs and stars are placed on the whole page, so they run on from picture to picture, so the pictures join up."""
 import base64, hashlib, html, json, math, random, re, sys, urllib.request
 from pathlib import Path
 HERE = Path(__file__).parent; A = HERE / 'assets'; OUT = HERE.parent / 'line'; OUT.mkdir(exist_ok=True)
-USER, DATA, X = 'munnikhan77', HERE / 'data.json', 860; HX, SIDE, W = 676, 160, 34   # hologram centre, space beside the panel, half width of the stairs
+USER, DATA, X = 'munnikhan77', HERE / 'data.json', 860; HX, SIDE, W = 668, 250, 38   # hologram centre, space beside the panel, half width of the stairs
 
 # ---------------- words ----------------
 JOBS = [('BIT student', 'Model Institute of', 'Technology, Kathmandu'), ('Ambition Guru', 'Web developer: Vue,', 'React and Laravel'), ('Sociair', 'Admin, CMS and', 'on-page SEO')]
@@ -35,7 +35,7 @@ D = json.loads(DATA.read_text())
 # ---------------- drawing helpers ----------------
 INK, SOFT, DIM, GLOW = '#ffffff', '#b9c4d2', '#8b97a8', '#a9d6ff'
 b64 = lambda f: base64.b64encode((A / f).read_bytes()).decode()
-FACE = {'T': 'thin.woff2', 'B': 'text.woff2', 'N': 'deva.woff2'}
+FACE = {'H': 'bold.woff2', 'B': 'text.woff2', 'N': 'deva.woff2'}
 esc = lambda s: html.escape(s, quote=False)
 def T(x, y, s, size, fill=INK, f='B', extra=''): return f'<text x="{x}" y="{y}" font-family="{f}" font-size="{size}" fill="{fill}" {extra}>{esc(s)}</text>'
 CYCLE = 20; PLAN = [('hero', 1060), ('path', 660), ('h1', 120), *[(r[0], 230) for r in ROWS[:3]], ('h2', 120), *[(r[0], 230) for r in ROWS[3:]], ('tools', 600), ('year', 520), ('hello', 400)]
@@ -82,7 +82,7 @@ def ribbon(name, d, W=30, step=12, head=1, tail=1):
             if r.random() < .5 * env: g = r.gauss(0, W * 1.05); dust.append((x + nx*g, y + ny*g, r.uniform(.8, 2.3), r.uniform(.25, .95)))
     dust = [d for d in dust if not (d[0] < 480 and d[1] < 105) and not (name == 'hero' and d[0] < 800 and d[1] > 830)]
     return threads(name, Q, dust, *((.8, (5, 11)) if W == 0 else ()))
-HALO = f'<radialGradient id="halo"><stop stop-color="#2f6bff" stop-opacity=".42"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>'
+HALO = f'<radialGradient id="halo"><stop stop-color="#3f8dff" stop-opacity=".2"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>'
 
 # ---------------- holograms: 3D points and lines, turned a little in every frame ----------------
 def holo(lines, dots, frames, dur, tilt=.42, size=1, cy=115):
@@ -139,38 +139,46 @@ def h_mandala():
     return f'<g transform="translate({HX} 115)">{b}</g>'
 ART = dict(cap=h_cap, digits=h_digits, himal=h_himal, doc=h_doc, cube=h_cube, moon=h_moon, mandala=h_mandala)
 
+STARS = [   # constellations: points on the whole page, and which points are joined
+    ([(-113, 560), (-98, 616), (-56, 652), (-80, 694), (-114, 638), (-150, 632)], '01 12 23 34 41 45'),
+    ([(1088, 1780), (1094, 1852), (1126, 1894), (1156, 1902), (1138, 1990), (1094, 1962), (1054, 1846)], '01 12 23 34 25 62'),
+    ([(-122, 2700), (-166, 2734), (-156, 2792), (-98, 2800), (-66, 2712), (-96, 2814), (-130, 2848), (-138, 2878), (-108, 2890), (-84, 2924), (-60, 2896)], '01 12 23 30 04 35 56 67 78 89 9A A5'),
+    ([(1110, 4180), (1176, 4224), (1150, 4300), (1090, 4326), (1190, 4378)], '01 12 23 24')]
+FLIGHTS = [   # one curved flight of stairs each: path, start width, end width, faded at the start, faded at the end
+    ('M606 690C625 772 700 742 780 768C880 800 935 850 930 930C925 1050 800 1080 716 1150', .12, .6, 1, 0), ('M716 1622C880 1630 945 1700 925 1765C912 1808 860 1836 792 1850', .5, .55, 0, 1),
+    *((f'M792 {a}C925 {a+22} 945 {a+70} 942 {(a+b)/2}C940 {b-70} 905 {b-18} 792 {b}', .5, .55, 1, 1) for a, b in ((1846, 2078), (2074, 2306), (2302, 2590), (2586, 2886), (2882, 3116), (3112, 3346), (3342, 3580))),
+    ('M792 3576C872 3582 900 3630 884 3700', .5, .9, 1, 0), ('M880 4100V4170C880 4240 790 4276 658.2 4289.7', .9, .05, 0, 0)]
 def sky(name):
-    """Nebula, stars and constellations. The panel in the middle keeps the words easy to read."""
-    h = dict(PLAN)[name]; r = random.Random('sky' + name); b = f'<image href="data:image/webp;base64,{b64(f"nebula/{name}.webp")}" x="{-SIDE}" y="0" width="{1000+2*SIDE}" height="{h}" preserveAspectRatio="none"/>'
-    b += f'<rect width="1000" height="{h}" fill="#0a1130" fill-opacity=".66"/><path d="M0 0V{h}M1000 0V{h}" stroke="#9db8ff" stroke-width="1.6" stroke-opacity=".5"/>'
-    for i in range(h // 9):
-        x = r.uniform(-SIDE, 1000 + SIDE); out = x < 0 or x > 1000; b += f'<circle cx="{x:.0f}" cy="{r.uniform(3, h-3):.0f}" r="{r.uniform(.7, 2.1 if out else 1.3):.1f}" fill="{r.choice(("#fff", "#cfe0ff", "#e3cfff"))}" opacity="{r.uniform(.35, 1) if out else r.uniform(.12, .4):.2f}"' + (f' class="b" style="animation-delay:-{r.uniform(0, 4):.1f}s"/>' if out and i % 4 == 0 else '/>')
-    at = dict(hero=((-SIDE, 330), (1000, 560)), path=((-SIDE, 330), (1000, 60)), inspire=((1000, 10),), wordfile=((-SIDE, 10),), saanjh=((1000, 10),), tools=((-SIDE, 210),), year=((1000, 170),))
-    for x0, y0 in at.get(name, ()):
-        tall = min(300, h - y0 - 15); k = 7 if tall > 250 else 5; P = [(x0 + r.uniform(*((22, 80), (60, 138), (30, 138))[m % 3]), y0 + 14 + (tall - 28)*m/(k-1) + r.uniform(-9, 9)) for m in range(k)]
-        b += f'<path d="{line(P)}{line([P[1], P[3]] if x0 < 0 else [P[0], P[2]])}" fill="none" stroke="#bcd0ff" stroke-width="1.4" stroke-opacity=".55"/>'
-        b += ''.join(f'<g transform="translate({x:.0f} {y:.0f})"><circle r="10" fill="#a9c4ff" opacity=".18"/><path class="b" style="animation-delay:-{m*.6:.1f}s" d="M0 -9L1.600 -1.600L9 0L1.600 1.600L0 9L-1.600 1.600L-9 0L-1.600 -1.600Z" fill="#fff"/></g>' for m, (x, y) in enumerate(P))
-    return b
-def stairs(name, d, a=1, z=1, fade=170, tip=1):
-    """Steps, posts and hand rails along a path. a and z: width at the start and at the end (0 to 1)."""
-    C, L = sample(d, 15); n = len(C); E, b = [], ''; s_ = lambda t: (lambda t: t*t*(3-2*t))(max(0, min(1, t)))
+    """Night sky, constellations and the curved stairs. The colours come from tools/nebula.mjs."""
+    names = [n for n, _ in PLAN]; y0 = sum(v for _, v in PLAN[:names.index(name)]); h = dict(PLAN)[name]; r = random.Random('sky' + name)
+    b = f'<image href="data:image/webp;base64,{b64(f"nebula/{name}.webp")}" x="{-SIDE}" y="0" width="{1000+2*SIDE}" height="{h}" preserveAspectRatio="none"/><path d="M0 0V{h}M1000 0V{h}" stroke="#aebfe8" stroke-width="1.5" stroke-opacity=".38"/>'
+    for i in range(h // 7):
+        x = r.uniform(-SIDE, 1000 + SIDE); out = x < 0 or x > 1000; b += f'<circle cx="{x:.0f}" cy="{r.uniform(3, h-3):.0f}" r="{r.uniform(.7, 2 if out else 1.2):.1f}" fill="{r.choice(("#fff", "#cfe0ff", "#e3cfff"))}" opacity="{r.uniform(.3, .95) if out else r.uniform(.1, .32):.2f}"' + (f' class="b" style="animation-delay:-{r.uniform(0, 4):.1f}s"/>' if out and i % 4 == 0 else '/>')
+    spark = lambda x, y, k, d: f'<g transform="translate({x:.0f} {y:.0f}) scale({k:.2f})"><circle r="9" fill="#bcd4ff" opacity=".2"/><path class="b" style="animation-delay:-{d:.1f}s" d="M0 -12L1.500 -1.500L12 0L1.500 1.500L0 12L-1.500 1.500L-12 0L-1.500 -1.500Z" fill="#fff"/></g>'
+    for k in range(h // 260): b += spark(r.choice((r.uniform(-235, -20), r.uniform(1020, 1235))), r.uniform(20, h-20), r.uniform(.5, 1), k)
+    for P, J in STARS:
+        P = [(x, y - y0) for x, y in P]
+        if max(y for _, y in P) < -15 or min(y for _, y in P) > h + 15: continue
+        b += f'<path d="{"".join(line([P[int(j[0], 16)], P[int(j[1], 16)]]) for j in J.split())}" fill="none" stroke="#bcd0ff" stroke-width="1.6" stroke-opacity=".6"/>' + ''.join(spark(x, y, .85, m*.6) for m, (x, y) in enumerate(P))
+    return b + ''.join(flight(m, *f, y0, h) for m, f in enumerate(FLIGHTS))
+def flight(id_, d, a, z, fa, fz, y0, h):
+    C, L = sample(d, 16.5); C = [(x, y - y0) for x, y in C]; n = len(C); lo, hi = min(y for _, y in C), max(y for _, y in C)
+    if hi < -10 or lo > h + 40: return ''
+    s_ = lambda t: (lambda t: t*t*(3-2*t))(max(0, min(1, t))); E = []
     for m, (x, y) in enumerate(C):
-        p, q = C[max(0, m-1)], C[min(n-1, m+1)]; h = math.dist(p, q) or 1; w = L*m/(n-1)
-        if m in (0, n-1) and name != 'hero' or m == n-1: p, q, h = (0, 0), (0, 1), 1
-        k = W * (a + (1-a)*s_(w/fade)) * (z + (1-z)*s_((L-w)/fade)); nx, ny = -(q[1]-p[1])/h*k, (q[0]-p[0])/h*k*tip; E.append(((x+nx, y+ny), (x-nx, y-ny), k/W))
-    mix = lambda u, v, t: (u[0] + (v[0]-u[0])*t, u[1] + (v[1]-u[1])*t); up = lambda v, k: (v[0], v[1] - 17*k)
-    for m, ((l, r_, k), (l2, r2, k2)) in enumerate(zip(E, E[1:])):
-        if k < .06: continue
-        f, g = mix(l, l2, .62), mix(r_, r2, .62)
-        b += f'<path d="{line([l, r_, g, f])}Z" fill="url(#tread)" fill-opacity="{.62*min(1, k*1.6):.2f}"/><path d="{line([f, g, r2, l2])}Z" fill="#060b22" fill-opacity=".6"/><path d="{line([f, g])}" stroke="#dcebff" stroke-width="1.7" stroke-opacity=".85"/>'
-        if m % 2 == 0: b += f'<path d="{line([l, up(l, k)])}{line([r_, up(r_, k)])}" stroke="#a9c4ff" stroke-width="1" stroke-opacity=".6"/>'
-        if m % 3 == 0: t = 5; b += f'<path d="{line([l, r_, g, f])}Z" fill="#cfe4ff" opacity="0"><animate attributeName="opacity" values="0;.85;0;0" keyTimes="0;.06;.24;1" dur="{t}s" begin="{m/n*2.4 - t:.2f}s" repeatCount="indefinite"/></path>'
-    for side, c in ((0, GLOW), (1, '#c3a6ff')):
-        base = line([e[side] for e in E]); top = line([up(e[side], e[2]) for e in E] + ([E[-1][side]] if z == 1 else [])); z_ = 70
-        b += f'<path d="{top}" fill="none" stroke="{c}" stroke-width="9" stroke-opacity=".15"/><path d="{base}" fill="none" stroke="{c}" stroke-width="2" stroke-opacity=".9"/><path d="{top}" fill="none" stroke="#f0f6ff" stroke-width="2.200"/>'
-        b += f'<path class="run" d="{top}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{z_} {L*1.4+90:.0f}" stroke-dashoffset="{z_+4}"><animate attributeName="stroke-dashoffset" values="{z_+4};{-L*1.4-10:.0f}" dur="{L/170+1.5:.1f}s" repeatCount="indefinite"/></path>'
-    return b
-TREAD = '<linearGradient id="tread" gradientUnits="userSpaceOnUse" x1="780" y1="0" x2="980" y2="0"><stop stop-color="#3f7dff"/><stop offset=".55" stop-color="#8fb8ff"/><stop offset="1" stop-color="#8a5cf0"/></linearGradient>'
+        p, q = C[max(0, m-1)], C[min(n-1, m+1)]; g = math.dist(p, q) or 1; w = L*m/(n-1); k = (a + (1-a)*s_(w/150)) * (z + (1-z)*s_((L-w)/150))
+        nx, ny = -(q[1]-p[1])/g*.88 - .12, (q[0]-p[0])/g*.62; E.append(((x + nx*W*k, y + ny*W*k), (x - nx*W*k, y - ny*W*k), k, (.1 + .9*s_(w/120) if fa else 1) * (.1 + .9*s_((L-w)/120) if fz else 1)))
+    mix = lambda u, v, t: (u[0] + (v[0]-u[0])*t, u[1] + (v[1]-u[1])*t); up = lambda v, k: (v[0], v[1] - k); dn = lambda v, k: (v[0], v[1] + k); b = ''
+    edge = lambda i, dy=0: line([up(e[i], dy*e[2]) for e in E]); st = f'url(#fl{id_})'
+    b += f'<path d="{edge(1)}L{" ".join(f"{x:.1f} {y-34*k:.1f}" for (_, (x, y), k, _) in reversed(E))}Z" fill="{st}" fill-opacity=".1"/>'                      # glass side
+    for m, ((l, r_, k, o), (l2, r2, _, _)) in enumerate(zip(E, E[1:])):
+        f, g = mix(l, l2, .66), mix(r_, r2, .66); t = 7*k
+        b += f'<g opacity="{o:.2f}"><path d="{line([l, r_, g, f])}Z" fill="url(#tread)"/><path d="{line([f, g, dn(g, t), dn(f, t)])}Z" fill="#6f7fc4" fill-opacity=".55"/><path d="{line([f, g])}" stroke="#eef3ff" stroke-width="1.7" stroke-opacity=".9"/>' + (f'<path d="{line([r_, up(r_, 34*k)])}" stroke="#cdd8ff" stroke-width="1.1" stroke-opacity=".55"/>' if m % 5 == 2 else '') + '</g>'
+        if m % 2 == 0: b += f'<path d="{line([l, r_, g, f])}Z" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;{.6*o:.2f};0;0" keyTimes="0;.05;.2;1" dur="6s" begin="{m/n*1.6 + id_*.5 - 6:.2f}s" repeatCount="indefinite"/></path>'
+    for i, dy, w_, o in ((1, 0, 10, .14), (0, 0, 2, .9), (1, 0, 2.6, 1), (1, 34, 2, .8)): b += f'<path d="{edge(i, dy)}" fill="none" stroke="{st}" stroke-width="{w_}" stroke-opacity="{o}"/>'
+    A_, Z_ = (.05 if fa else 1), (.05 if fz else 1)
+    return f'<linearGradient id="fl{id_}" gradientUnits="userSpaceOnUse" x1="0" y1="{lo:.0f}" x2="0" y2="{hi:.0f}"><stop stop-color="#cfe2ff" stop-opacity="{A_}"/><stop offset=".22" stop-color="#d9e6ff"/><stop offset=".6" stop-color="#d3c2ff"/><stop offset=".84" stop-color="#b9a4ff"/><stop offset="1" stop-color="#b9a4ff" stop-opacity="{Z_}"/></linearGradient><g>{b}</g>'
+TREAD = '<linearGradient id="tread" gradientUnits="userSpaceOnUse" x1="780" y1="0" x2="985" y2="0"><stop stop-color="#8fb4ff" stop-opacity=".5"/><stop offset="1" stop-color="#c7b4ff" stop-opacity=".62"/></linearGradient>'
 def save(name, title, body, defs=''):
     h = dict(PLAN)[name]; used = [f for f in FACE if f'font-family="{f}"' in body]
     fonts = ''.join(f"@font-face{{font-family:{f};src:url(data:font/woff2;base64,{b64(FACE[f])}) format('woff2')}}" for f in used)
@@ -189,16 +197,17 @@ def hero():
     eyes = ''.join(f'<ellipse cx="{at(x,y)[0]:.0f}" cy="{at(x,y)[1]:.0f}" rx="{r}" ry="{r*.3:.0f}" fill="url(#e)" class="b"/>' for x, y, r in ((222, 248, 96), (359, 251, 66)))
     img = f'<g clip-path="url(#c)"><image href="data:image/webp;base64,{b64("face.webp")}" x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" mask="url(#m)"/></g>'
     img = f'<g style="mix-blend-mode:screen"><g style="isolation:isolate"><rect x="{fx-6}" y="{fy-6}" width="652" height="{618*k+12:.0f}"/>{img}<rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#tint)" style="mix-blend-mode:multiply"/></g></g>'
-    ring = lambda rx, ry, a, c, t, half: f'<g transform="rotate({a} 500 400)"><path d="M{500-rx} 400A{rx} {ry} 0 0 {half} {500+rx} 400" fill="none" stroke="{c}" stroke-width="8" stroke-opacity=".13"/><path d="M{500-rx} 400A{rx} {ry} 0 0 {half} {500+rx} 400" fill="none" stroke="{c}" stroke-width="1.8" stroke-opacity="{.85 if not half else .45}"/><path d="M{500-rx} 400A{rx} {ry} 0 0 {half} {500+rx} 400" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" pathLength="100" stroke-dasharray="9 200"><animate attributeName="stroke-dashoffset" values="{"9;-209" if not half else "118;-100"}" dur="{t}s" repeatCount="indefinite"/></path></g>'
-    R3 = ((410, 92, -13, '#9fc6ff', 8), (440, 120, 11, '#b48cff', 11), (372, 70, -4, '#7fa4ff', 9)); back, front = (''.join(ring(*q, h_) for q in R3) for h_ in (1, 0))
+    def ring(rx, ry, a, c, t, half):
+        arc = lambda k: f'M{500-rx*k:.0f} 385A{rx*k:.0f} {ry*k:.0f} 0 0 {half} {500+rx*k:.0f} 385'; o = .6 if half else 1
+        return f'<g transform="rotate({a} 500 385)" fill="none" stroke="{c}"><path d="{arc(.95)}" stroke-width="42" stroke-opacity="{.10*o:.2f}"/><path d="{arc(.97)}" stroke-width="16" stroke-opacity="{.2*o:.2f}"/>' + ''.join(f'<path d="{arc(k)}" stroke-width="{w}" stroke-opacity="{v*o:.2f}"/>' for k, w, v in ((1.04, 1, .5), (1, 3, .95), (.965, 1.4, .7), (.93, 2, .8), (.88, 1, .45))) + f'<path d="{arc(1)}" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="11 210"><animate attributeName="stroke-dashoffset" values="{"118;-100" if half else "11;-211"}" dur="{t}s" repeatCount="indefinite"/></path></g>'
+    R3 = ((425, 118, -19, '#a58bff', 9), (400, 92, 21, '#86aaff', 12)); back, front = (''.join(ring(*q, h_) for q in R3) for h_ in (1, 0))
     img = '<ellipse cx="500" cy="380" rx="480" ry="400" fill="url(#aura)"/>' + back + img + f'<g mask="url(#rm)">{front}</g>'
-    d = f'M602 640C602 690 603 722 617 742C640 772 690 766 740 774C820 786 {X} 800 {X} 900V1060'
-    save('hero', 'Munni Khan, web developer', img + eyes + stairs('hero', d, a=.05, fade=330)
-         + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 110, INK, 'T', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT),
+    save('hero', 'Munni Khan, web developer', img + eyes 
+         + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 112, 'url(#nm)', 'H', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT),
          f'<clipPath id="c"><rect x="{fx+4}" y="{fy+4}" width="626" height="{618*k-8:.0f}"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
          f'<mask id="m"><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#g)"/></mask><radialGradient id="e"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
-         '<linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c7a6ff"/><stop offset=".45" stop-color="#9fd0ff"/><stop offset="1" stop-color="#86a8ff"/></linearGradient><radialGradient id="aura"><stop stop-color="#4a63e8" stop-opacity=".26"/><stop offset=".55" stop-color="#7a3fc4" stop-opacity=".2"/><stop offset="1" stop-color="#7a3fc4" stop-opacity="0"/></radialGradient>'
-         '<radialGradient id="rg"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rm"><rect x="-160" width="1320" height="1060" fill="#fff"/><ellipse cx="490" cy="400" rx="290" ry="380" fill="url(#rg)"/></mask>')
+         '<linearGradient id="nm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#b5d3ff"/></linearGradient><linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9c8ff"/><stop offset=".5" stop-color="#9fdcff"/><stop offset="1" stop-color="#b9a6ff"/></linearGradient><radialGradient id="aura"><stop stop-color="#3f6fe0" stop-opacity=".2"/><stop offset=".55" stop-color="#7a3fc4" stop-opacity=".16"/><stop offset="1" stop-color="#7a3fc4" stop-opacity="0"/></radialGradient>'
+         '<radialGradient id="rg"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rm"><rect x="-250" width="1500" height="1060" fill="#fff"/><ellipse cx="490" cy="400" rx="290" ry="380" fill="url(#rg)"/></mask>')
 def path():
     """A spiral staircase of light. Every frame moves each step to the place of the next one, so it climbs for ever."""
     cx, top, bot, n, turns, F = 700, 96, 566, 54, 3.4, 6; b = ''
@@ -230,54 +239,56 @@ def path():
         ry = top + (bot-top)*k; rx = R(k) + 34; e = f'cx="{cx}" cy="{ry:.0f}" rx="{rx:.0f}" ry="{rx*.30:.0f}" fill="none"'
         b += f'<ellipse {e} stroke="{GLOW}" stroke-width="9" stroke-opacity=".16"/><ellipse {e} stroke="{GLOW}" stroke-width="1.6" stroke-opacity=".8"/><ellipse {e} stroke="#fff" stroke-width="3.6" stroke-linecap="round" pathLength="100" stroke-dasharray="16 34"><animate attributeName="stroke-dashoffset" values="0;-100" dur="7s" repeatCount="indefinite"/></ellipse>'
         x1 = cx - rx; b += f'<path d="M{x1:.0f} {ry:.0f}H{x1-34:.0f}L380 {y-9}H364" fill="none" stroke="{GLOW}" stroke-width="1.6" stroke-opacity=".8"/><circle cx="{x1:.0f}" cy="{ry:.0f}" r="14" fill="{GLOW}" opacity=".35" class="b"/><circle cx="{x1:.0f}" cy="{ry:.0f}" r="5.500" fill="#fff"/>'
-        b += f'<rect x="44" y="{y-40}" width="320" height="124" rx="14" fill="url(#card)" stroke="#8fb0f5" stroke-opacity=".6" stroke-width="1.5"/><path d="M250 {y-40}h84l-10 9h-64z" fill="{GLOW}" fill-opacity=".55"/>'
-        b += T(64, y, t, 25, INK, 'T') + T(64, y+34, l1, 23, SOFT) + T(64, y+63, l2, 23, SOFT)
-    into = stairs('path', f'M{X} 0C{X} 60 {cx} 30 {cx} {top}', z=.3, fade=90); out_ = stairs('path', f'M{cx} {bot}C{cx} 625 {X} 600 {X} 660', a=.3, fade=90)
-    save('path', 'The way up: ' + ', '.join(f'{a} ({b_} {c})' for a, b_, c in JOBS), f'<ellipse cx="{cx}" cy="340" rx="290" ry="300" fill="url(#hz)"/>' + into + out_ + b + T(58, 82, 'The way up', 34, GLOW, 'T'),
-         '<linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2a3a6e" stop-opacity=".85"/><stop offset="1" stop-color="#0d1533" stop-opacity=".85"/></linearGradient>' f'<radialGradient id="hz"><stop stop-color="#2f6bff" stop-opacity=".34"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><radialGradient id="core"><stop stop-color="{GLOW}" stop-opacity=".6"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
+        b += f'<rect x="44" y="{y-40}" width="320" height="124" rx="14" fill="url(#card)" stroke="#8494c4" stroke-opacity=".7" stroke-width="1.5"/><path d="M250 {y-40}h84l-10 9h-64z" fill="{GLOW}" fill-opacity=".55"/>'
+        b += T(64, y, t, 25, INK, 'H') + T(64, y+34, l1, 23, SOFT) + T(64, y+63, l2, 23, SOFT)
+    save('path', 'The way up: ' + ', '.join(f'{a} ({b_} {c})' for a, b_, c in JOBS), f'<ellipse cx="{cx}" cy="340" rx="290" ry="300" fill="url(#hz)"/>' + b + T(58, 82, 'The way up', 34, '#d6e4ff', 'H'),
+         '<linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#323b5c" stop-opacity=".92"/><stop offset="1" stop-color="#171d35" stop-opacity=".92"/></linearGradient>' f'<radialGradient id="hz"><stop stop-color="#3f8dff" stop-opacity=".22"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><radialGradient id="core"><stop stop-color="{GLOW}" stop-opacity=".6"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
          f'<linearGradient id="sl" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="620"><stop stop-color="#fff"/><stop offset=".45" stop-color="{GLOW}"/><stop offset="1" stop-color="#4f8dff"/></linearGradient><linearGradient id="st" gradientUnits="userSpaceOnUse" x1="{cx-170}" y1="0" x2="{cx+170}" y2="0"><stop stop-color="#1d4fd0"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#1d4fd0"/></linearGradient>')
-def heading(name, t): save(name, t, T(60, 80, t, 34, GLOW, 'T') + stairs(name, f'M{X} 0V120'))
+def heading(name, t): save(name, t, T(60, 80, t, 34, '#d6e4ff', 'H'))
 def row(n, t, l1, l2, url, art):
     y, a, c = 186, 96, 27   # the platform under the hologram
     top = f'M{HX-a} {y}L{HX} {y-c}L{HX+a} {y}L{HX} {y+c}Z'
-    plate = f'<ellipse cx="{HX}" cy="118" rx="135" ry="112" fill="url(#halo)"/><path d="M{HX-a} {y}L{HX} {y+c}L{HX+a} {y}v11L{HX} {y+c+11}L{HX-a} {y+11}Z" fill="#16245c" stroke="#7f9cf0" stroke-width="1.3"/><path d="{top}" fill="url(#plate)" stroke="#cfe0ff" stroke-width="1.8"/><path d="M{HX-a*.66:.0f} {y}L{HX} {y-c*.66:.0f}L{HX+a*.66:.0f} {y}L{HX} {y+c*.66:.0f}Z" fill="none" stroke="#fff" stroke-width="1.4" class="b"/><path d="M{HX-62} {y}L{HX-92} 40H{HX+92}L{HX+62} {y}Z" fill="url(#beam)"/>'
-    save(n, f'{t}. {l1} {l2} {url}', stairs(n, f'M{X} 0C{X} 62 928 58 928 115C928 172 {X} 168 {X} 230', tip=.6) + plate + f'<g transform="translate({HX} 96) scale(.86) translate({-HX} -115)">{ART[art]()}</g>'
-         + T(60, 76, t, 29, INK, 'T') + T(60, 115, l1, 24, SOFT) + T(60, 146, l2, 24, SOFT) + T(60, 182, url, 22, GLOW),
-         HALO + '<linearGradient id="mn"><stop stop-color="#fff"/><stop offset="1" stop-color="#8f9bff"/></linearGradient><linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5f8cff" stop-opacity=".75"/><stop offset="1" stop-color="#6a45c8" stop-opacity=".6"/></linearGradient><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#9fc0ff" stop-opacity=".34"/><stop offset="1" stop-color="#9fc0ff" stop-opacity="0"/></linearGradient>')
+    plate = f'<ellipse cx="{HX}" cy="118" rx="135" ry="112" fill="url(#halo)"/><path d="M{HX-a} {y}L{HX} {y+c}L{HX+a} {y}v11L{HX} {y+c+11}L{HX-a} {y+11}Z" fill="#1a2c4e" stroke="#7fb4e8" stroke-width="1.3"/><path d="{top}" fill="url(#plate)" stroke="#cfe0ff" stroke-width="1.8"/><path d="M{HX-a*.66:.0f} {y}L{HX} {y-c*.66:.0f}L{HX+a*.66:.0f} {y}L{HX} {y+c*.66:.0f}Z" fill="none" stroke="#fff" stroke-width="1.4" class="b"/><path d="M{HX-62} {y}L{HX-92} 40H{HX+92}L{HX+62} {y}Z" fill="url(#beam)"/>'
+    save(n, f'{t}. {l1} {l2} {url}', plate + f'<g transform="translate({HX} 96) scale(.86) translate({-HX} -115)">{ART[art]()}</g>'
+         + T(60, 72, t, 32, INK, 'H') + T(60, 113, l1, 26, SOFT) + T(60, 146, l2, 26, SOFT) + T(60, 184, url, 23, '#8fb8ff'),
+         HALO + '<linearGradient id="mn"><stop stop-color="#fff"/><stop offset="1" stop-color="#8f9bff"/></linearGradient><linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6fb4f0" stop-opacity=".5"/><stop offset="1" stop-color="#3a4f8c" stop-opacity=".5"/></linearGradient><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#9fd4ff" stop-opacity=".22"/><stop offset="1" stop-color="#9fc0ff" stop-opacity="0"/></linearGradient>')
 def icon(n, x, y, z):
     if n == 'audio': return ''.join(f'<path d="M{x+3+i*6.4:.1f} {y+z/2-h}V{y+z/2+h}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' for i, h in enumerate((5, 12, 17, 9, 14, 5)))
     if n == 'seo': return f'<circle cx="{x+15}" cy="{y+15}" r="11" fill="none" stroke="#fff" stroke-width="4"/><path d="M{x+23.5} {y+23.5}L{x+33} {y+33}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
     return f'<path transform="translate({x:.1f} {y:.1f}) scale({z/24:.3f})" fill="#fff" d="{re.search(" d=.([^>]+?)[^0-9a-zA-Z.]/?>", (A / f"{n}.svg").read_text()).group(1)}"/>'
 def tools():
     x0, y0, w, h = 50, 122, 900, 424; r = random.Random(2); order = list(range(15)); r.shuffle(order); D_ = 15 * .55; k = 0
-    b = f'<rect x="{x0-14}" y="{y0-10}" width="{w+28}" height="{h+34}" rx="40" fill="url(#under)"/><rect x="{x0}" y="{y0+12}" width="{w}" height="{h}" rx="30" fill="#141d42" stroke="#5a6fb8" stroke-width="1.5"/><rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="30" fill="#0b1230" fill-opacity=".94" stroke="url(#kb)" stroke-width="2"/>'
+    b = f'<rect x="{x0-14}" y="{y0-10}" width="{w+28}" height="{h+34}" rx="40" fill="url(#under)"/><rect x="{x0}" y="{y0+7}" width="{w}" height="{h}" rx="30" fill="#1a2036" stroke="#4d5a82" stroke-width="1.5"/><rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="30" fill="#1c2238" stroke="url(#kb)" stroke-width="2"/>'
     for j, row_ in enumerate(TOOLS):
         ind = (0, 26, 52, 12)[j]; tail_ = (30, 4, 0, 18)[j]; x, y = x0 + 24 + ind, y0 + 22 + j*97; gap = 12; size = [len(l) + 7 for _, l in row_]; free = w - 48 - ind - tail_ - gap*(len(row_)-1)
         for (n, l), q in zip(row_, size):
             kw = free * q / sum(size); a = order[k] / 15; f1, f2, f3 = a + .004, a + .022, a + .062; k += 1
-            press = f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 8;0 0;0 0" keyTimes="0;{f1:.4f};{f2:.4f};{f3:.4f};1" dur="{D_:.2f}s" repeatCount="indefinite"/>'
+            press = f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 5;0 0;0 0" keyTimes="0;{f1:.4f};{f2:.4f};{f3:.4f};1" dur="{D_:.2f}s" repeatCount="indefinite"/>'
             lit = lambda lo, hi: f'<animate attributeName="opacity" values="{lo};{lo};{hi};{lo};{lo}" keyTimes="0;{f1:.4f};{f2:.4f};{min(.999, f3+.03):.4f};1" dur="{D_:.2f}s" repeatCount="indefinite"/>'
-            box = lambda dy, more: f'<rect x="{x:.1f}" y="{y+dy}" width="{kw:.1f}" height="74" rx="15" {more}/>'
-            b += box(12, 'fill="#0e1636" stroke="#6b80c8" stroke-opacity=".7" stroke-width="1.3"') + f'<g>{press}' + box(0, 'fill="url(#key)" stroke="url(#ke)" stroke-width="1.8"') + f'<g opacity="0">{lit(0, 1)}' + box(0, 'fill="url(#lit)" stroke="#fff" stroke-width="2.5"') + '</g>'
-            tw = 23 * sum(.86 if c.isupper() else .3 if c in 'il.j ' else .42 if c in 'rt' else .66 for c in l); ix = x + (kw - 36 - 13 - tw)/2; b += icon(n, ix, y+19, 36) + T(round(ix + 49, 1), y+45, l, 23, INK, 'T') + '</g>'; x += kw + gap
-    cable = stairs('tools', f'M{X} 0V{y0+4}'); out_ = stairs('tools', f'M{X} {y0+h+4}V600')
-    save('tools', 'What I work with: ' + ', '.join(l for q in TOOLS for _, l in q), T(58, 82, 'What I work with', 34, GLOW, 'T') + cable + out_ + b,
-         f'<radialGradient id="under"><stop offset=".6" stop-color="#2f6bff" stop-opacity=".5"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><linearGradient id="kb" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="{GLOW}"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>'
-         f'<linearGradient id="key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2c3966"/><stop offset="1" stop-color="#151e40"/></linearGradient><linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3f7dff"/><stop offset="1" stop-color="#8a4fe0"/></linearGradient><linearGradient id="ke" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{GLOW}"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>')
+            box = lambda dy, more: f'<rect x="{x:.1f}" y="{y+dy}" width="{kw:.1f}" height="74" rx="11" {more}/>'
+            b += box(6, 'fill="#10152a" stroke="#4d5a82" stroke-opacity=".7" stroke-width="1.3"') + f'<g>{press}' + box(0, 'fill="url(#key)" stroke="url(#ke)" stroke-width="1.8"') + f'<g opacity="0">{lit(0, 1)}' + box(0, 'fill="url(#lit)" stroke="#fff" stroke-width="2.5"') + '</g>'
+            tw = 25 * sum(.66 if c.isupper() else .27 if c in 'il.j ' else .38 if c in 'rt' else .54 for c in l); ix = x + (kw - 36 - 13 - tw)/2; b += icon(n, ix, y+19, 36) + T(round(ix + 49, 1), y+46, l, 25, INK, 'B') + '</g>'; x += kw + gap
+    
+    save('tools', 'What I work with: ' + ', '.join(l for q in TOOLS for _, l in q), T(58, 82, 'What I work with', 34, '#d6e4ff', 'H') + b,
+         f'<radialGradient id="under"><stop offset=".6" stop-color="#5a5fe0" stop-opacity=".22"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><linearGradient id="kb" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#a9b8e0"/><stop offset=".4" stop-color="#6a7aa8"/><stop offset="1" stop-color="#4d5a82"/></linearGradient>'
+         f'<linearGradient id="key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#303852"/><stop offset="1" stop-color="#232a42"/></linearGradient><linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3f7dff"/><stop offset="1" stop-color="#8a4fe0"/></linearGradient><linearGradient id="ke" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6a7aa8"/><stop offset="1" stop-color="#4d5a82"/></linearGradient>')
 def year():
     days = D['days']; n = len(days); base = 330; w = 880 / n
     weeks = [sum(c for _, c in days[i:i+7]) for i in range(0, n, 7)]; top = max(weeks); v = 880 / len(weeks)
-    d = f'M{X} 0C{X} 205 25 95 25 270C25 310 35 {base} 60 {base}H940C990 {base} 985 380 975 420C960 480 {X} 460 {X} 520'
+    d = f'M790 88C560 150 25 110 25 270C25 310 35 {base} 60 {base}H940C990 {base} 985 380 975 420C960 480 {X} 460 {X} 520'
     beat = ''
     for i, c in enumerate(weeks):   # each week is a beam of light standing on the ribbon
         if c: x, h = 60 + (i+.5)*v, 12 + 150*c/top; beat += f'<rect x="{x-5:.1f}" y="{base-h:.1f}" width="10" height="{h:.1f}" fill="url(#wk)" opacity=".5"/>' + ''.join(f'<path d="M{x+o:.1f} {base}V{base-h*k:.1f}" stroke="url(#wk)" stroke-width="1.5"/>' for o, k in ((-4, .78), (-1.4, .95), (1.4, 1), (4, .85))) + f'<circle cx="{x:.1f}" cy="{base-h:.1f}" r="3.2" fill="#fff" class="b" style="animation-delay:-{i%7*.5}s"/>'
     M = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
     ticks = ''.join(T(round(60+i*w), 372, M[int(dt[5:7])-1], 20, DIM) for i, (dt, _) in enumerate(days) if dt[8:] == '01' and i < n - 12)
-    nums = ''.join(T(x, 440, str(v), 38, INK, 'T') + T(x, 476, l, 22, SOFT) for x, v, l in ((60, sum(c for _, c in days), 'contributions, last year'), (400, D['repos'], 'public repos'), (640, 2024, 'joined GitHub')))
-    save('year', f"{sum(c for _, c in days)} contributions in the last year, {D['repos']} public repos, on GitHub since 2024", T(58, 74, 'A year of commits', 34, GLOW, 'T') + stairs('year', f'M{X} 0C{X} 65.6 774.5 98.9 658.2 119.7', z=.02, fade=230) + ribbon('year', d, 9, 12) + beat + ticks + nums, f'<linearGradient id="wk" gradientUnits="userSpaceOnUse" x1="0" y1="165" x2="0" y2="{base}"><stop stop-color="#fff"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#3f7dff" stop-opacity=".55"/></linearGradient>')
+    nums = ''.join(T(x, 440, str(v), 38, INK, 'H') + T(x, 476, l, 22, SOFT) for x, v, l in ((60, sum(c for _, c in days), 'contributions, last year'), (400, D['repos'], 'public repos'), (640, 2024, 'joined GitHub')))
+    save('year', f"{sum(c for _, c in days)} contributions in the last year, {D['repos']} public repos, on GitHub since 2024", T(58, 74, 'A year of commits', 34, '#d6e4ff', 'H') + ribbon('year', d, 9, 12) + beat + ticks + nums, f'<linearGradient id="wk" gradientUnits="userSpaceOnUse" x1="0" y1="165" x2="0" y2="{base}"><stop stop-color="#fff"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#3f7dff" stop-opacity=".55"/></linearGradient>')
 def hello():
-    d = f'M{X} 0C{X} 50 930 90 930 170C930 285 60 300 50 178C42 70 800 62 890 150'
-    save('hello', "Let's build yours. Contact me at munnikhan.com.np/contact", '<ellipse cx="490" cy="175" rx="500" ry="165" fill="url(#pool)"/>' + ribbon('hello', d, 20, 12) + T(490, 192, "Let's build yours", 56, INK, 'T', 'text-anchor="middle" letter-spacing="-1"') + T(490, 350, 'munnikhan.com.np/contact', 26, GLOW, 'B', 'text-anchor="middle"'), '<radialGradient id="pool"><stop stop-color="#5a4fe0" stop-opacity=".5"/><stop offset="1" stop-color="#5a2fa0" stop-opacity="0"/></radialGradient>')
+    e = lambda k, w, c, o, more='': f'<ellipse cx="490" cy="180" rx="{430*k:.0f}" ry="{112*k:.0f}" fill="none" stroke="{c}" stroke-width="{w}" stroke-opacity="{o}" {more}/>'
+    ring = e(1, 60, '#6a5cff', .09) + e(1, 30, '#5f8cff', .16) + e(1, 13, '#7fb4ff', .35) + e(1, 4.5, '#e6f2ff', 1) + e(.95, 1.6, GLOW, .8) + e(1.05, 1.6, '#b9a4ff', .75) + e(1.09, 1, '#b9a4ff', .4) + e(.91, 1, GLOW, .4)
+    ring += e(1, 8, '#fff', .95, 'stroke-linecap="round" pathLength="100" stroke-dasharray="7 43"').replace('/>', '><animate attributeName="stroke-dashoffset" values="0;-100" dur="9s" repeatCount="indefinite"/></ellipse>')
+    save('hello', "Let's build yours. Contact me at munnikhan.com.np/contact", '<ellipse cx="490" cy="180" rx="500" ry="180" fill="url(#pool)"/>' + ribbon('hello', f'M{X} 0C{X} 50 925 80 905 150', 8, 9) + ring + T(490, 199, "Let's build yours", 60, 'url(#nm)', 'H', 'text-anchor="middle" letter-spacing="-1"') + T(490, 356, 'munnikhan.com.np/contact', 27, '#8fb8ff', 'B', 'text-anchor="middle"'),
+         '<radialGradient id="pool"><stop stop-color="#4a4fd0" stop-opacity=".4"/><stop offset="1" stop-color="#5a2fa0" stop-opacity="0"/></radialGradient><linearGradient id="nm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#c3dbff"/></linearGradient>')
 hero(); path(); heading('h1', 'Client sites'); heading('h2', 'My own projects'); tools(); year(); hello()
 for r in ROWS: row(*r)
 
