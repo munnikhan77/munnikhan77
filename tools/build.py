@@ -38,8 +38,7 @@ b64 = lambda f: base64.b64encode((A / f).read_bytes()).decode()
 FACE = {'T': 'thin.woff2', 'B': 'text.woff2', 'N': 'deva.woff2'}
 esc = lambda s: html.escape(s, quote=False)
 def T(x, y, s, size, fill=INK, f='B', extra=''): return f'<text x="{x}" y="{y}" font-family="{f}" font-size="{size}" fill="{fill}" {extra}>{esc(s)}</text>'
-UP = 215   # room above the head for the smoke
-CYCLE = 20; PLAN = [('hero', 1060 + UP), ('path', 660), ('h1', 120), *[(r[0], 230) for r in ROWS[:3]], ('h2', 120), *[(r[0], 230) for r in ROWS[3:]], ('tools', 600), ('year', 520), ('hello', 400)]
+CYCLE = 20; PLAN = [('hero', 1060), ('path', 660), ('h1', 120), *[(r[0], 230) for r in ROWS[:3]], ('h2', 120), *[(r[0], 230) for r in ROWS[3:]], ('tools', 600), ('year', 520), ('hello', 400)]
 def sample(d, step):
     """Points at equal distances along a path made of M L H V C."""
     P, cur = [], (0, 0)
@@ -158,21 +157,13 @@ def smooth(p):
     return d
 
 # ---------------- sections ----------------
-def smoke():
-    """40 frames of a real smoke simulation (tools/smoke_sim.mjs). Each frame fades into the next, and the last into the first."""
-    fs = sorted((A / 'smoke').glob('*.webp')); n = len(fs); T_ = n * .2; b = ''
-    for i, f in enumerate(fs):
-        k = [(0, 0), ((i-1)/n, 0), (i/n, 1), ((i+1)/n, 0), (1, 0)] if i else [(0, 1), (1/n, 0), ((n-1)/n, 0), (1, 1)]
-        k = [v for j, v in enumerate(k) if not (j and v[0] == k[j-1][0])]
-        b += f'<image href="data:image/webp;base64,{b64("smoke/" + f.name)}" x="150" y="-250" width="800" height="500" opacity="{0 if i else 1}" style="mix-blend-mode:plus-lighter"><animate attributeName="opacity" values="{";".join(str(v[1]) for v in k)}" keyTimes="{";".join(f"{v[0]:.4f}" for v in k)}" dur="{T_}s" repeatCount="indefinite"/></image>'
-    return f'<g style="mix-blend-mode:screen"><g style="isolation:isolate">{b}</g></g>'
 def hero():
     k = 640 / 498; fx, fy = 180, 20; at = lambda x, y: (fx + x*k, fy + y*k)
     eyes = ''.join(f'<ellipse cx="{at(x,y)[0]:.0f}" cy="{at(x,y)[1]:.0f}" rx="{r}" ry="{r*.3:.0f}" fill="url(#e)" class="b"/>' for x, y, r in ((222, 248, 96), (359, 251, 66)))
     img = f'<g clip-path="url(#c)"><image href="data:image/webp;base64,{b64("face.webp")}" x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" mask="url(#m)"/></g>'
     d = f'M602 640C602 690 603 722 617 742C640 772 690 766 740 774C820 786 {X} 800 {X} 900V1060'
-    save('hero', 'Munni Khan, web developer', f'<g transform="translate(0 {UP})">' + img + smoke() + eyes + ribbon('hero', d, 46, 11, head=1)
-         + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 110, INK, 'T', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT) + '</g>',
+    save('hero', 'Munni Khan, web developer', img + eyes + ribbon('hero', d, 46, 11, head=1)
+         + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 110, INK, 'T', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT),
          f'<clipPath id="c"><rect x="{fx+4}" y="{fy+4}" width="626" height="{618*k-8:.0f}"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
          f'<mask id="m"><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#g)"/></mask><radialGradient id="e"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>')
 def path():
