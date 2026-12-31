@@ -1,0 +1,18 @@
+name: Redraw the year line
+on:
+  schedule:
+    - cron: "15 19 * * 6" # Sunday 01:00 in Nepal
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/build.py --fetch
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md line tools/data.json
+          git diff --cached --quiet || (git commit -m "Redraw the year line" && git push)
