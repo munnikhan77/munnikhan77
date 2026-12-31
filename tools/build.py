@@ -152,6 +152,7 @@ def sky(name):
     """Night sky, constellations and the curved stairs. The colours come from tools/nebula.mjs."""
     names = [n for n, _ in PLAN]; y0 = sum(v for _, v in PLAN[:names.index(name)]); h = dict(PLAN)[name]; r = random.Random('sky' + name)
     b = f'<image href="data:image/webp;base64,{b64(f"nebula/{name}.webp")}" x="{-SIDE}" y="0" width="{1000+2*SIDE}" height="{h}" preserveAspectRatio="none"/>'
+    if name == 'hero': b += '<radialGradient id="dark"><stop offset=".5" stop-color="#000"/><stop offset=".72" stop-color="#000" stop-opacity=".72"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><ellipse cx="490" cy="390" rx="580" ry="560" fill="url(#dark)"/>'   # black behind the face
     for i in range(h // 7):
         x = r.uniform(-SIDE, 1000 + SIDE); out = x < 0 or x > 1000; b += f'<circle cx="{x:.0f}" cy="{r.uniform(3, h-3):.0f}" r="{r.uniform(.7, 2 if out else 1.2):.1f}" fill="{r.choice(("#fff", "#cfe0ff", "#e3cfff"))}" opacity="{r.uniform(.3, .95) if out else r.uniform(.1, .32):.2f}"' + (f' class="b" style="animation-delay:-{r.uniform(0, 4):.1f}s"/>' if out and i % 4 == 0 else '/>')
     spark = lambda x, y, k, d: f'<g transform="translate({x:.0f} {y:.0f}) scale({k:.2f})"><circle r="9" fill="#bcd4ff" opacity=".2"/><path class="b" style="animation-delay:-{d:.1f}s" d="M0 -12L1.500 -1.500L12 0L1.500 1.500L0 12L-1.500 1.500L-12 0L-1.500 -1.500Z" fill="#fff"/></g>'
@@ -196,18 +197,12 @@ def hero():
     k = 640 / 498; fx, fy = 180, 20; at = lambda x, y: (fx + x*k, fy + y*k)
     eyes = ''.join(f'<ellipse cx="{at(x,y)[0]:.0f}" cy="{at(x,y)[1]:.0f}" rx="{r}" ry="{r*.3:.0f}" fill="url(#e)" class="b"/>' for x, y, r in ((222, 248, 96), (359, 251, 66)))
     img = f'<g clip-path="url(#c)"><image href="data:image/webp;base64,{b64("face.webp")}" x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" mask="url(#m)"/></g>'
-    img = f'<g style="mix-blend-mode:screen"><g style="isolation:isolate"><rect x="{fx-6}" y="{fy-6}" width="652" height="{618*k+12:.0f}"/>{img}<rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#tint)" style="mix-blend-mode:multiply"/></g></g>'
-    def ring(rx, ry, a, c, t, half):
-        arc = lambda k: f'M{500-rx*k:.0f} 385A{rx*k:.0f} {ry*k:.0f} 0 0 {half} {500+rx*k:.0f} 385'; o = .6 if half else 1
-        return f'<g transform="rotate({a} 500 385)" fill="none" stroke="{c}"><path d="{arc(.95)}" stroke-width="42" stroke-opacity="{.10*o:.2f}"/><path d="{arc(.97)}" stroke-width="16" stroke-opacity="{.2*o:.2f}"/>' + ''.join(f'<path d="{arc(k)}" stroke-width="{w}" stroke-opacity="{v*o:.2f}"/>' for k, w, v in ((1.04, 1, .5), (1, 3, .95), (.965, 1.4, .7), (.93, 2, .8), (.88, 1, .45))) + f'<path d="{arc(1)}" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="11 210"><animate attributeName="stroke-dashoffset" values="{"118;-100" if half else "11;-211"}" dur="{t}s" repeatCount="indefinite"/></path></g>'
-    R3 = ((425, 118, -19, '#a58bff', 9), (400, 92, 21, '#86aaff', 12)); back, front = (''.join(ring(*q, h_) for q in R3) for h_ in (1, 0))
-    img = '<ellipse cx="500" cy="380" rx="480" ry="400" fill="url(#aura)"/>' + back + img + f'<g mask="url(#rm)">{front}</g>'
+    img = f'<g style="mix-blend-mode:screen">{img}</g>'   # the face exactly as it is, no tint
     save('hero', 'Munni Khan, web developer', img + eyes 
          + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 112, 'url(#nm)', 'H', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT),
          f'<clipPath id="c"><rect x="{fx+4}" y="{fy+4}" width="626" height="{618*k-8:.0f}"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".74" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></linearGradient><linearGradient id="gs"><stop offset=".01" stop-color="#000"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset=".985" stop-color="#000"/></linearGradient>'
          f'<mask id="m"><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#g)"/><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#gs)"/></mask><radialGradient id="e"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
-         '<linearGradient id="nm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#b5d3ff"/></linearGradient><linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9c8ff"/><stop offset=".5" stop-color="#9fdcff"/><stop offset="1" stop-color="#b9a6ff"/></linearGradient><radialGradient id="aura"><stop stop-color="#3f6fe0" stop-opacity=".2"/><stop offset=".55" stop-color="#7a3fc4" stop-opacity=".16"/><stop offset="1" stop-color="#7a3fc4" stop-opacity="0"/></radialGradient>'
-         '<radialGradient id="rg"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rm"><rect x="-90" width="1180" height="1060" fill="#fff"/><ellipse cx="490" cy="400" rx="290" ry="380" fill="url(#rg)"/></mask>')
+         '<linearGradient id="nm" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#b5d3ff"/></linearGradient>')
 def path():
     """A spiral staircase of light. Every frame moves each step to the place of the next one, so it climbs for ever."""
     cx, top, bot, n, turns, F = 700, 96, 566, 54, 3.4, 6; b = ''
