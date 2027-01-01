@@ -1,7 +1,7 @@
-"""Draws the profile: a ribbon of light threads that starts at the hologram's neck and runs through every section, in front of a nebula.
+"""Draws the profile: a turning helix of light that starts at the hologram's neck and runs through every section, in front of a nebula.
 Run: python3 tools/build.py          (redraw)
      python3 tools/build.py --fetch  (also get fresh public GitHub numbers; the weekly workflow does this)
-Every section is a panel 1000 wide with 90 of open space on each side. The ribbon enters and leaves at x=860, so the pictures join up, so the pictures join up."""
+Every section is a panel 1000 wide with 90 of open space on each side. The ribbon enters and leaves at x=860, so the pictures join up."""
 import base64, hashlib, html, json, math, random, re, sys, urllib.request
 from pathlib import Path
 HERE = Path(__file__).parent; A = HERE / 'assets'; OUT = HERE.parent / 'line'; OUT.mkdir(exist_ok=True)
@@ -82,6 +82,44 @@ def ribbon(name, d, W=30, step=12, head=1, tail=1):
             if r.random() < .5 * env: g = r.gauss(0, W * 1.05); dust.append((x + nx*g, y + ny*g, r.uniform(.8, 2.3), r.uniform(.25, .95)))
     dust = [d for d in dust if not (d[0] < 480 and d[1] < 105) and not (name == 'hero' and d[0] < 800 and d[1] > 830)]
     return threads(name, Q, dust, *((.8, (5, 11)) if W == 0 else ()))
+def helix(name, d, W, head=1, tail=1):
+    """Two bands of light turning around each other, with bars between them. Near parts are wide and white, far parts thin and blue."""
+    C, L = sample(d, 2); n = len(C); lam = 70 + W * 3.3; F = 8; dur = 2.2 + W / 20; r = random.Random(name); soft = min(150, L / 2)
+    e = lambda v: (lambda t: t*t*(3-2*t))(max(0, min(1, v / soft)))
+    rad = lambda w: 4 + W * (e(w) if head else 1) * (e(L - w) if tail else 1)
+    def at(w, o):                                        # a point o to the side of the centre line
+        m = max(0, min(n - 1, w / L * (n - 1))); i = min(n - 2, int(m)); x, y = (C[i][z] + (C[i+1][z] - C[i][z]) * (m - i) for z in (0, 1))
+        a, c = C[max(0, i - 6)], C[min(n - 1, i + 7)]; h = math.dist(a, c) or 1; return x - (c[1]-a[1])/h*o, y + (c[0]-a[0])/h*o
+    an = lambda k, v, t: f'<animate attributeName="{k}" values="{";".join(v)}" dur="{t:.1f}s" repeatCount="indefinite"/>'
+    def band(k, near):                                   # half a turn of one band; it slides along until it takes the place of the next
+        fr = []
+        for f in range(F + 1):
+            one, two = [], []
+            for m in range(15):
+                w = max(0, min(L, (k + f/F + m/14) * lam / 2)); q = (w / (lam/2) - k - f/F) * math.pi; R = rad(w)
+                o = R * math.cos(q) * (1 if near else -1); t = (.7 + R * (.13 if near else .035) * max(0, math.sin(q))); one.append(at(w, o - t)); two.append(at(w, o + t))
+            fr.append(line(one + two[::-1]) + 'Z')
+        look = f'fill="url(#hx)" stroke="{GLOW}" stroke-width="7" stroke-opacity=".2"' if near else 'fill="#7f86ff" fill-opacity=".75" stroke="#6a5cff" stroke-width="5" stroke-opacity=".14"'
+        return f'<path d="{fr[0]}" {look} stroke-linejoin="round">{an("d", fr, dur)}</path>'
+    K = range(-1, math.ceil(L / lam * 2)); bars = ''; gap = 11 + W * .16; cnt = int(L / gap)
+    for j in range(1, cnt):
+        w = j * L / cnt; R = rad(w)
+        if R < 9: continue
+        ph = [w / lam * math.tau - math.pi * f / F for f in range(2*F + 1)]; c = at(w, 0); op = [f'{.35 + .6*abs(math.cos(a)):.2f}' for a in ph]
+        for side, col in ((1, '#9fdcff'), (-1, '#b79bff')):
+            P = [at(w, side * R * .94 * math.cos(a)) for a in ph]; deep = [side * math.sin(a) for a in ph]
+            bars += f'<path d="{line([c, P[0]])}" stroke="{col}" stroke-width="1.8" opacity="{op[0]}">{an("d", [line([c, q]) for q in P], 2*dur)}{an("opacity", op, 2*dur)}</path>'
+            size = [f'{1.5 + R*.035*(1 + z):.1f}' for z in deep]
+            bars += f'<circle cx="{P[0][0]:.1f}" cy="{P[0][1]:.1f}" r="{size[0]}" fill="#fff">{an("cx", [f"{q[0]:.1f}" for q in P], 2*dur)}{an("cy", [f"{q[1]:.1f}" for q in P], 2*dur)}{an("r", size, 2*dur)}</circle>'
+    core = line(C[::4]); z = 46; t = L / 210 + 1.2
+    b = ''.join(band(k, 0) for k in K) + bars
+    b += f'<path d="{core}" fill="none" stroke="{GLOW}" stroke-width="1.6" stroke-opacity=".7"/>' + ''.join(f'<path class="run" d="{core}" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="{z} {L+z+20:.0f}" stroke-dashoffset="{z+4}"><animate attributeName="stroke-dashoffset" values="{z+4};{-L-10:.0f}" dur="{t:.1f}s" begin="{-t*g:.1f}s" repeatCount="indefinite"/></path>' for g in (0, .5))
+    b += ''.join(band(k, 1) for k in K)
+    for _ in range(int(L * W / 520)):                    # sparks around it
+        w = r.uniform(.12, .95) * L; x, y = at(w, r.choice((-1, 1)) * (rad(w) + abs(r.gauss(6, 16))))
+        if not (name == 'hero' and x < 720 and y > 810): b += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r.uniform(.8, 2.4):.1f}" fill="{r.choice(("#fff", "#bfe3ff", "#cdb8ff"))}" opacity="{r.uniform(.35, .95):.2f}" class="b" style="animation-delay:-{r.uniform(0, 4):.1f}s"/>'
+    xs = f'<linearGradient id="hx" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="90" spreadMethod="reflect"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d4ecff"/><stop offset="1" stop-color="#8fc4ff"/></linearGradient>'
+    return xs + b
 def cage(name, R=112, h=230):
     """The ribbon opens like a globe around a hologram, then closes again."""
     Q = [[(X + math.sin((i/(N-1)*2-1) * math.pi/2) * (5 + (R-5) * math.sin(math.pi*y/h)**1.35), y) for y in [h*m/30 for m in range(31)]] for i in range(N)]
@@ -181,8 +219,8 @@ def hero():
     eyes = ''.join(f'<ellipse cx="{at(x,y)[0]:.0f}" cy="{at(x,y)[1]:.0f}" rx="{r}" ry="{r*.3:.0f}" fill="url(#e)" class="b"/>' for x, y, r in ((222, 248, 96), (359, 251, 66)))
     img = f'<g clip-path="url(#c)"><image href="data:image/webp;base64,{b64("face.webp")}" x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" mask="url(#m)"/></g>'
     img = f'<g style="mix-blend-mode:screen">{img}</g>'   # the face exactly as it is, no tint
-    d = f'M602 640C602 690 603 722 617 742C640 772 690 766 740 774C820 786 {X} 800 {X} 900V1060'
-    save('hero', 'Munni Khan, web developer', img + eyes + ribbon('hero', d, 46, 11, head=1) 
+    d = f'M602 640C602 752 {X} 716 {X} 890V1060'
+    save('hero', 'Munni Khan, web developer', img + eyes + helix('hero', d, 46) 
          + T(60, 822, 'मुन्\u200dनी खान', 34, SOFT, 'N') + T(54, 932, 'Munni Khan', 112, 'url(#nm)', 'H', 'letter-spacing="-2"') + T(60, 988, 'Web developer. I build websites that', 30, SOFT) + T(60, 1026, 'clients can edit themselves.', 30, SOFT),
          f'<clipPath id="c"><rect x="{fx+4}" y="{fy+4}" width="626" height="{618*k-8:.0f}"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".74" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></linearGradient><linearGradient id="gs"><stop offset=".01" stop-color="#000"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset=".985" stop-color="#000"/></linearGradient>'
          f'<mask id="m"><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#g)"/><rect x="{fx}" y="{fy}" width="640" height="{618*k:.0f}" fill="url(#gs)"/></mask><radialGradient id="e"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
@@ -220,7 +258,7 @@ def path():
         x1 = cx - rx; b += f'<path d="M{x1:.0f} {ry:.0f}H{x1-34:.0f}L380 {y-9}H364" fill="none" stroke="{GLOW}" stroke-width="1.6" stroke-opacity=".8"/><circle cx="{x1:.0f}" cy="{ry:.0f}" r="14" fill="{GLOW}" opacity=".35" class="b"/><circle cx="{x1:.0f}" cy="{ry:.0f}" r="5.500" fill="#fff"/>'
         b += f'<rect x="44" y="{y-40}" width="320" height="124" rx="14" fill="url(#card)" stroke="#8494c4" stroke-opacity=".7" stroke-width="1.5"/><path d="M250 {y-40}h84l-10 9h-64z" fill="{GLOW}" fill-opacity=".55"/>'
         b += T(64, y, t, 25, INK, 'H') + T(64, y+34, l1, 23, SOFT) + T(64, y+63, l2, 23, SOFT)
-    into = ribbon('path', f'M{X} 0C{X} 50 {cx} 30 {cx} {top}', 16, 9, tail=1); out_ = ribbon('path', f'M{cx} {bot}C{cx} 625 {X} 600 {X} 660', 16, 9)
+    into = helix('path', f'M{X} 0C{X} 50 {cx} 30 {cx} {top}', 20); out_ = helix('path', f'M{cx} {bot}C{cx} 625 {X} 600 {X} 660', 20)
     save('path', 'The way up: ' + ', '.join(f'{a} ({b_} {c})' for a, b_, c in JOBS), f'<ellipse cx="{cx}" cy="340" rx="290" ry="300" fill="url(#hz)"/>' + into + out_ + b + T(58, 82, 'The way up', 34, '#d6e4ff', 'H'),
          '<linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#323b5c" stop-opacity=".92"/><stop offset="1" stop-color="#171d35" stop-opacity=".92"/></linearGradient>' f'<radialGradient id="hz"><stop stop-color="#3f8dff" stop-opacity=".22"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient><radialGradient id="core"><stop stop-color="{GLOW}" stop-opacity=".6"/><stop offset="1" stop-color="{GLOW}" stop-opacity="0"/></radialGradient>'
          f'<linearGradient id="sl" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="620"><stop stop-color="#fff"/><stop offset=".45" stop-color="{GLOW}"/><stop offset="1" stop-color="#4f8dff"/></linearGradient><linearGradient id="st" gradientUnits="userSpaceOnUse" x1="{cx-170}" y1="0" x2="{cx+170}" y2="0"><stop stop-color="#1d4fd0"/><stop offset=".5" stop-color="{GLOW}"/><stop offset="1" stop-color="#1d4fd0"/></linearGradient>')
